@@ -1,0 +1,62 @@
+name: pages
+
+# Static demo site for JVMind sample reports.
+#
+# One-time setup: Settings -> Pages -> Build and deployment -> Source:
+# "GitHub Actions". Then run this workflow manually (Actions -> pages ->
+# Run workflow). It publishes frontend/dist to
+# https://<owner>.github.io/jvmind-ce/ .
+#
+# Only `workflow_dispatch` so it never runs (or fails) before Pages is enabled.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build demo site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.14.0"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build with relative base
+        working-directory: frontend
+        run: |
+          npm ci
+          npx vite build --base=./
+          mkdir -p dist/src
+          cp -r src/style.css src/css dist/src/
+          # Landing page lists the sample reports (app index.html needs /api).
+          cp demo/index.html dist/index.html
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    name: deploy to pages
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -54,7 +54,7 @@ if (!reportMode) {
     try {
       let full;
       if (demo) {
-        const res = await fetch(`/demo/${encodeURIComponent(demo)}.json`, {
+        const res = await fetch(`${import.meta.env.BASE_URL}demo/${encodeURIComponent(demo)}.json`, {
           cache: "no-store",
         });
         if (!res.ok) throw new Error(`demo report not found (${res.status})`);

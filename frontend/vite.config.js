@@ -2,13 +2,20 @@ import { defineConfig } from "vite";
 import { resolve } from "path";
 
 function injectCssLink() {
+  let base = "/";
   return {
     name: "inject-css-link",
+    configResolved(config) {
+      base = config.base || "/";
+    },
     transformIndexHtml(html) {
       if (html.includes("<!-- inject-css-link -->")) {
+        // Respect the configured base so sub-path deploys (e.g. GitHub Pages
+        // at /jvmind-ce/) resolve the stylesheet correctly.
+        const prefix = base === "/" ? "" : base.replace(/\/$/, "");
         return html.replace(
           "<!-- inject-css-link -->",
-          '<link rel="stylesheet" href="/src/style.css">'
+          `<link rel="stylesheet" href="${prefix}/src/style.css">`
         );
       }
       return html;

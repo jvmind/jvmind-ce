@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>JVMind · 示例报告</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+         display: flex; align-items: center; justify-content: center; min-height: 100vh; background: #0f1115; color: #e6e6e6; }
+  .card { max-width: 640px; padding: 40px; }
+  h1 { font-size: 22px; margin: 0 0 8px; }
+  p { color: #9aa0a6; font-size: 14px; line-height: 1.6; margin: 0 0 24px; }
+  a.item { display: block; padding: 14px 18px; margin-bottom: 12px; border: 1px solid #2a2f3a; border-radius: 10px;
+           text-decoration: none; color: #e6e6e6; transition: border-color .15s, background .15s; }
+  a.item:hover { border-color: #4a90d9; background: #151922; }
+  a.item small { display: block; color: #9aa0a6; font-size: 12px; margin-top: 4px; }
+  .tag { color: #4a90d9; font-weight: 600; margin-right: 6px; }
+</style>
+</head>
+<body>
+  <div class="card">
+    <h1>JVMind 示例报告</h1>
+    <p>由真实日志离线生成的只读分析报告，无需 LLM Key。点开即可查看 JVMind 的诊断形态。</p>
+    <a class="item" href="report.html?demo=gc"><span class="tag">GC</span> CMS 晋升失败（单次 Full GC 19.4s）<small>真实 JDK 8 + CMS 日志 · 堆内存 / 晋升失败诊断</small></a>
+    <a class="item" href="report.html?demo=jstack"><span class="tag">jstack</span> 线程栈分析<small>连接池等待 + CPU 密集任务混合的线程样本</small></a>
+    <p style="margin-top:24px;font-size:12px;">JVMind Community Edition · <a href="https://github.com/jvmind/jvmind-ce" style="color:#4a90d9;">GitHub</a></p>
+  </div>
+</body>
+</html>
