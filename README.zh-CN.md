@@ -12,6 +12,7 @@ JVMind CE 是基于 OpenAI 兼容大模型的 JVM 性能诊断助手，以本地
 - 🪵 **GC 日志分析** — 支持 JDK 8 / 11 / 17 / 21 / 25 各代收集器（G1、Parallel、ZGC、Shenandoah、Serial、CMS），纯正则解析，零外部运行时依赖
 - 🧵 **jstack 线程栈分析** — 死锁检测、锁竞争热点、线程池分布、火焰图、单线程钻取
 - 💾 **Heapdump 分析（可选）** — 通过 Eclipse MAT 解析 GB 级 hprof 文件（需 JDK 21），自带 query-service 插件
+- 🧩 **集成 API（APM / CI）** — 无头 `POST /api/integrations/analyze`：传预签名 GC/jstack/heapdump URL，拿回结构化 JSON。附 SkyWalking webhook 桥接
 - 🔌 **OpenAI 兼容 LLM** — DeepSeek、OpenAI、通义千问、Kimi、Ollama（本地）等，热重载 UI 配置
 - 🏠 **Ollama 本地推理** — 完全离线运行，数据不离开本机，免 API Key，零成本
 
@@ -155,6 +156,23 @@ jvmind-worker
 ```
 
 query-service jar 已包含在 `vendor/mat/`，用户无需自己编译 Java。
+
+### 集成 API（APM / CI）
+
+面向外部工具的无头接口——无需浏览器、无需会话：
+
+```bash
+curl -s http://127.0.0.1:8000/api/integrations/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"type":"heapdump","url":"https://oss.example.com/app.hprof?Expires=..."}'
+```
+
+- `gc` / `jstack` → 同步返回结构化统计。
+- `heapdump` → 流式下载到本地盘、建 `QUEUED` 任务、返回 `{report_id, poll_url}`。
+- 预签名 URL 让 GB 级 dump 不进请求体；默认拦截内网/回环目标（SSRF 安全）。
+
+完整契约见 [`docs/INTEGRATION_API.md`](docs/INTEGRATION_API.md)，开箱即用的
+SkyWalking/APM webhook 桥接见 [`scripts/skywalking_bridge.py`](scripts/skywalking_bridge.py)。
 
 ### Agent 内部结构
 

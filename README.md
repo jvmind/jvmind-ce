@@ -10,6 +10,7 @@ JVMind CE is a JVM performance diagnostics assistant built on OpenAI-compatible 
 - 🪵 **GC log analysis** — JDK 8 / 11 / 17 / 21 / 25 collectors (G1, Parallel, ZGC, Shenandoah, Serial, CMS). Pure regex parsers, no external runtime deps.
 - 🧵 **jstack thread analysis** — Deadlock detection, lock-contention hotspots, thread-pool distribution, flame graph, per-thread drill-down.
 - 💾 **Heapdump analysis (optional)** — Parses GB-sized hprof files via Eclipse MAT (requires JDK 21). Ships with the bundled query-service plugin.
+- 🧩 **Integration API (APM / CI)** — Headless `POST /api/integrations/analyze`: send a pre-signed GC/jstack/heapdump URL, get structured JSON back. Includes a SkyWalking webhook bridge.
 - 🔌 **OpenAI-compatible LLM** — DeepSeek, OpenAI, Qwen, Kimi, Ollama (local), and any compatible endpoint. Hot-reloadable UI config.
 - 🏠 **Ollama local inference** — Run entirely offline with no data leaving your machine. Zero-cost, no API key required.
 
@@ -153,6 +154,23 @@ jvmind-worker
 ```
 
 The bundled query-service jar ships inside `vendor/mat/`, so users don't need to compile Java themselves.
+
+### Integration API (APM / CI)
+
+A headless endpoint for external tools — no browser, no session:
+
+```bash
+curl -s http://127.0.0.1:8000/api/integrations/analyze \
+  -H 'Content-Type: application/json' \
+  -d '{"type":"heapdump","url":"https://oss.example.com/app.hprof?Expires=..."}'
+```
+
+- `gc` / `jstack` → synchronous structured stats.
+- `heapdump` → streams the URL to disk, enqueues a `QUEUED` job, returns `{report_id, poll_url}`.
+- Pre-signed URLs keep multi-GB dumps out of the request body; private/loopback targets are blocked by default (SSRF-safe).
+
+See [`docs/INTEGRATION_API.md`](docs/INTEGRATION_API.md) for the full contract, and
+[`scripts/skywalking_bridge.py`](scripts/skywalking_bridge.py) for a ready-made SkyWalking/APM webhook bridge.
 
 ### Agent internals
 
