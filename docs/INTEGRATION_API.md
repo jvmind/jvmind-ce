@@ -100,6 +100,26 @@ curl -s http://127.0.0.1:8000/api/integrations/analyze \
             轮询 poll_url / progress_url 取结果，APM 展示 / 触发工单
 ```
 
+## 参考实现
+
+`scripts/skywalking_bridge.py`（仅标准库）演示把 SkyWalking OAP 告警接到本接口：
+
+```bash
+# 一次性分析
+python scripts/skywalking_bridge.py analyze --type heapdump \
+    --url "https://oss.example.com/app.hprof?Expires=..." \
+    --jvmind http://127.0.0.1:8000
+
+# Webhook 服务（把 OAP alarm webhook 指到 /webhook）
+JVMIND_BASE_URL=http://127.0.0.1:8000 \
+    python scripts/skywalking_bridge.py serve --port 8099
+```
+
+SkyWalking 告警默认不带 dump 地址，约定在告警 `tags` 里带预签名 URL（键名：
+`heapdump_url` / `gc_log_url` / `jstack_url`），可选带 `callback` 与
+`session_id`。bridge 取 URL → 调接口 → heapdump 自动轮询到终态 → 可选回投
+`callback`。
+
 ## heapdump 细节
 
 `type=heapdump` 会把预签名 URL **流式下载**到 `HEAPDUMP_STORAGE_ROOT/<report_id>/`
