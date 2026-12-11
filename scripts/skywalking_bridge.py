@@ -131,6 +131,23 @@ def _post_json(url: str, payload: dict, timeout: float = 30.0) -> dict:
         return json.loads(resp.read().decode("utf-8"))
 
 
+def _post_raw(url: str, payload: dict, timeout: float = 30.0) -> int:
+    """POST JSON and return the status code without parsing the response body.
+
+    Used for result delivery: an ingest endpoint may reply 204 / empty / text,
+    and parsing it as JSON would fail spuriously.
+    """
+    data = json.dumps(payload).encode("utf-8")
+    req = urllib.request.Request(
+        url,
+        data=data,
+        headers={"Content-Type": "application/json", "User-Agent": "JVMind-Bridge/1.0"},
+        method="POST",
+    )
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return resp.status
+
+
 def _get_json(url: str, timeout: float = 30.0) -> dict:
     req = urllib.request.Request(url, headers={"User-Agent": "JVMind-Bridge/1.0"})
     with urllib.request.urlopen(req, timeout=timeout) as resp:
@@ -172,7 +189,7 @@ def deliver(callback: str, payload: dict) -> None:
     if not callback:
         return
     try:
-        _post_json(callback, payload)
+        _post_raw(callback, payload)
     except Exception as exc:  # noqa: BLE001 - best-effort delivery
         print(f"[bridge] callback delivery failed: {exc}", file=sys.stderr)
 

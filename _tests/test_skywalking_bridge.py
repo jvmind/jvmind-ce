@@ -87,3 +87,30 @@ def test_analyze_via_http_gc(live_server, monkeypatch, tmp_path):
     assert result["ok"] is True
     assert result["type"] == "gc"
     assert result["stats"]["collector"] == "G1"
+
+
+def test_deliver_tolerates_non_json_response(capsys):
+    received = {}
+
+    class _Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            received["body"] = self.rfile.read(n)
+            self.send_response(204)
+            self.end_headers()
+
+        def log_message(self, *args):
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    try:
+        bridge.deliver(
+            f"http://127.0.0.1:{httpd.server_address[1]}/ingest",
+            {"ok": True},
+        )
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert received["body"] == b'{"ok": true}'
+    assert "callback delivery failed" not in capsys.readouterr().err
