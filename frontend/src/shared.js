@@ -262,7 +262,7 @@ export function detectReportMode() {
   }
   const demo = new URLSearchParams(location.search).get("demo");
   if (demo === "gc" || demo === "jstack" || demo === "heapdump") {
-    return { sid: "demo", rid: "demo", type: demo, demo: true };
+    return { sid: "demo", rid: "demo", type: demo, isDemo: true };
   }
   return null;
 }

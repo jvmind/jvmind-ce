@@ -535,7 +535,7 @@ describe('detectReportMode', () => {
     delete window.location;
     window.location = new URL('http://example.com/report.html?demo=gc');
     const result = detectReportMode();
-    expect(result).toEqual({ sid: 'demo', rid: 'demo', type: 'gc', demo: true });
+    expect(result).toEqual({ sid: 'demo', rid: 'demo', type: 'gc', isDemo: true });
   });
 
   it('should return null when no report detected', () => {
