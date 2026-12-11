@@ -531,6 +531,13 @@ describe('detectReportMode', () => {
     expect(result).toEqual({ sid: 'session123', rid: 'report456', type: 'gc' });
   });
 
+  it('should parse demo report from query param', () => {
+    delete window.location;
+    window.location = new URL('http://example.com/report.html?demo=gc');
+    const result = detectReportMode();
+    expect(result).toEqual({ sid: 'demo', rid: 'demo', type: 'gc', demo: true });
+  });
+
   it('should return null when no report detected', () => {
     delete window.location;
     window.location = new URL('http://example.com/orgs');

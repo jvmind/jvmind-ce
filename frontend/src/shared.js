@@ -260,6 +260,10 @@ export function detectReportMode() {
     const [sid, rid] = p.split("/");
     return { sid, rid, type: "gc" };
   }
+  const demo = new URLSearchParams(location.search).get("demo");
+  if (demo === "gc" || demo === "jstack" || demo === "heapdump") {
+    return { sid: "demo", rid: "demo", type: demo, demo: true };
+  }
   return null;
 }
 

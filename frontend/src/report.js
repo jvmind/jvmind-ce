@@ -13,7 +13,7 @@ const reportMode = detectReportMode();
 if (!reportMode) {
   document.body.innerHTML = `<div style="padding:40px;text-align:center;">Invalid report URL</div>`;
 } else {
-  const { sid, rid, type } = reportMode;
+  const { sid, rid, type, demo } = reportMode;
   if (type !== "heapdump") {
     state.currentSessionId = sid;
   }
@@ -53,7 +53,13 @@ if (!reportMode) {
   (async () => {
     try {
       let full;
-      if (type === "heapdump") {
+      if (demo) {
+        const res = await fetch(`/demo/${encodeURIComponent(demo)}.json`, {
+          cache: "no-store",
+        });
+        if (!res.ok) throw new Error(`demo report not found (${res.status})`);
+        full = await res.json();
+      } else if (type === "heapdump") {
         full = await api(`/api/heapdump-reports/${encodeURIComponent(rid)}`);
       } else {
         const seg = type === "jstack" ? "jstack" : "gc";

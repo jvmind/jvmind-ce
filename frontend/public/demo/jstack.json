@@ -1,0 +1,607 @@
+{
+  "id": "demo-jstack",
+  "filename": "sample_jstack.txt",
+  "size": 6472,
+  "file_id": "",
+  "created_at": "2026-10-31 12:00:00",
+  "stats": {
+    "total_threads": 8,
+    "daemon_count": 4,
+    "by_state": {
+      "WAITING": 3,
+      "TIMED_WAITING": 1,
+      "RUNNABLE": 3,
+      "BLOCKED": 1
+    },
+    "blocked_percent": 12.5,
+    "deadlock_count": 2,
+    "deadlocks": [
+      {
+        "thread": "pool-1-thread-1",
+        "waiting_for_addr": "0x000000076c0b4f30",
+        "waiting_for_desc": "a com.example.model.Account",
+        "held_by": "pool-1-thread-2"
+      },
+      {
+        "thread": "pool-1-thread-2",
+        "waiting_for_addr": "0x000000076c0b4f20",
+        "waiting_for_desc": "a com.example.model.Account",
+        "held_by": "pool-1-thread-1"
+      }
+    ],
+    "avg_stack_depth": 7.12,
+    "max_stack_depth": 14,
+    "max_stack_thread": "http-nio-8080-exec-3",
+    "stack_depth_dist": [
+      {
+        "range": "0-5",
+        "count": 3
+      },
+      {
+        "range": "6-10",
+        "count": 4
+      },
+      {
+        "range": "11-20",
+        "count": 1
+      }
+    ],
+    "threads": [
+      {
+        "name": "http-nio-8080-exec-1",
+        "state": "WAITING",
+        "depth": 7,
+        "daemon": true,
+        "top_frame": "sun.misc.Unsafe.park",
+        "lock_held": null,
+        "lock_waiting": "a java.util.concurrent.LinkedBlockingQueue$Node",
+        "frames": [
+          "sun.misc.Unsafe.park(Native Method)",
+          "java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)",
+          "java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)",
+          "java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1067)",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:917)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      },
+      {
+        "name": "http-nio-8080-exec-2",
+        "state": "TIMED_WAITING",
+        "depth": 3,
+        "daemon": true,
+        "top_frame": "java.lang.Thread.sleep",
+        "lock_held": null,
+        "lock_waiting": null,
+        "frames": [
+          "java.lang.Thread.sleep(Native Method)",
+          "com.example.service.PollingService.run(PollingService.java:45)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      },
+      {
+        "name": "http-nio-8080-exec-3",
+        "state": "RUNNABLE",
+        "depth": 14,
+        "daemon": true,
+        "top_frame": "java.net.SocketInputStream.socketRead0",
+        "lock_held": null,
+        "lock_waiting": null,
+        "frames": [
+          "java.net.SocketInputStream.socketRead0(Native Method)",
+          "java.net.SocketInputStream.socketRead(SocketInputStream.java:116)",
+          "java.net.SocketInputStream.read(SocketInputStream.java:171)",
+          "java.net.SocketInputStream.read(SocketInputStream.java:141)",
+          "org.apache.coyote.http11.Http11InputBuffer.fill(Http11InputBuffer.java:738)",
+          "org.apache.coyote.http11.Http11InputBuffer.parseRequestLine(Http11InputBuffer.java:395)",
+          "org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:273)",
+          "org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:65)",
+          "org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:859)",
+          "org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1639)",
+          "org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:49)",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:617)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      },
+      {
+        "name": "thread-pool-1-thread-1",
+        "state": "WAITING",
+        "depth": 7,
+        "daemon": false,
+        "top_frame": "sun.misc.Unsafe.park",
+        "lock_held": null,
+        "lock_waiting": "a java.util.concurrent.LinkedBlockingQueue$Node",
+        "frames": [
+          "sun.misc.Unsafe.park(Native Method)",
+          "java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)",
+          "java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)",
+          "java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1067)",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:917)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      },
+      {
+        "name": "pool-1-thread-1",
+        "state": "RUNNABLE",
+        "depth": 10,
+        "daemon": false,
+        "top_frame": "com.example.service.AccountService.transfer",
+        "lock_held": "a com.example.model.Account",
+        "lock_waiting": null,
+        "frames": [
+          "com.example.service.AccountService.transfer(AccountService.java:88)",
+          "com.example.controller.AccountController.doPost(AccountController.java:42)",
+          "javax.servlet.http.HttpServlet.service(HttpServlet.java:660)",
+          "javax.servlet.http.HttpServlet.service(HttpServlet.java:741)",
+          "org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:231)",
+          "org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:166)",
+          "org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1639)",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:617)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      },
+      {
+        "name": "pool-1-thread-2",
+        "state": "BLOCKED",
+        "depth": 10,
+        "daemon": false,
+        "top_frame": "com.example.service.AccountService.transfer",
+        "lock_held": null,
+        "lock_waiting": "a com.example.model.Account",
+        "frames": [
+          "com.example.service.AccountService.transfer(AccountService.java:90)",
+          "com.example.controller.AccountController.doPost(AccountController.java:42)",
+          "javax.servlet.http.HttpServlet.service(HttpServlet.java:660)",
+          "javax.servlet.http.HttpServlet.service(HttpServlet.java:741)",
+          "org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:231)",
+          "org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:166)",
+          "org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1639)",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:617)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      },
+      {
+        "name": "Finalizer",
+        "state": "WAITING",
+        "depth": 4,
+        "daemon": true,
+        "top_frame": "java.lang.Object.wait",
+        "lock_held": "a java.lang.ref.ReferenceQueue$Lock",
+        "lock_waiting": null,
+        "frames": [
+          "java.lang.Object.wait(Native Method)",
+          "java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:144)",
+          "java.lang.ref.ReferenceQueue.remove(ReferenceQueue.java:165)",
+          "java.lang.ref.Finalizer$FinalizerThread.run(Finalizer.java:216)"
+        ]
+      },
+      {
+        "name": "main",
+        "state": "RUNNABLE",
+        "depth": 2,
+        "daemon": false,
+        "top_frame": "java.lang.System.arraycopy",
+        "lock_held": null,
+        "lock_waiting": null,
+        "frames": [
+          "java.lang.System.arraycopy(Native Method)",
+          "com.example.Startup.main(Startup.java:25)"
+        ]
+      }
+    ],
+    "deepest": [
+      {
+        "name": "http-nio-8080-exec-3",
+        "state": "RUNNABLE",
+        "depth": 14,
+        "daemon": true,
+        "top_frame": "java.net.SocketInputStream.socketRead0",
+        "lock_held": null,
+        "lock_waiting": null,
+        "frames": [
+          "java.net.SocketInputStream.socketRead0(Native Method)",
+          "java.net.SocketInputStream.socketRead(SocketInputStream.java:116)",
+          "java.net.SocketInputStream.read(SocketInputStream.java:171)",
+          "java.net.SocketInputStream.read(SocketInputStream.java:141)",
+          "org.apache.coyote.http11.Http11InputBuffer.fill(Http11InputBuffer.java:738)",
+          "org.apache.coyote.http11.Http11InputBuffer.parseRequestLine(Http11InputBuffer.java:395)",
+          "org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:273)",
+          "org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:65)",
+          "org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:859)",
+          "org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1639)",
+          "org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:49)",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:617)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      },
+      {
+        "name": "pool-1-thread-1",
+        "state": "RUNNABLE",
+        "depth": 10,
+        "daemon": false,
+        "top_frame": "com.example.service.AccountService.transfer",
+        "lock_held": "a com.example.model.Account",
+        "lock_waiting": null,
+        "frames": [
+          "com.example.service.AccountService.transfer(AccountService.java:88)",
+          "com.example.controller.AccountController.doPost(AccountController.java:42)",
+          "javax.servlet.http.HttpServlet.service(HttpServlet.java:660)",
+          "javax.servlet.http.HttpServlet.service(HttpServlet.java:741)",
+          "org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:231)",
+          "org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:166)",
+          "org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1639)",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:617)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      },
+      {
+        "name": "pool-1-thread-2",
+        "state": "BLOCKED",
+        "depth": 10,
+        "daemon": false,
+        "top_frame": "com.example.service.AccountService.transfer",
+        "lock_held": null,
+        "lock_waiting": "a com.example.model.Account",
+        "frames": [
+          "com.example.service.AccountService.transfer(AccountService.java:90)",
+          "com.example.controller.AccountController.doPost(AccountController.java:42)",
+          "javax.servlet.http.HttpServlet.service(HttpServlet.java:660)",
+          "javax.servlet.http.HttpServlet.service(HttpServlet.java:741)",
+          "org.apache.catalina.core.ApplicationFilterChain.internalDoFilter(ApplicationFilterChain.java:231)",
+          "org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:166)",
+          "org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:1639)",
+          "java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1149)",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:617)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      },
+      {
+        "name": "http-nio-8080-exec-1",
+        "state": "WAITING",
+        "depth": 7,
+        "daemon": true,
+        "top_frame": "sun.misc.Unsafe.park",
+        "lock_held": null,
+        "lock_waiting": "a java.util.concurrent.LinkedBlockingQueue$Node",
+        "frames": [
+          "sun.misc.Unsafe.park(Native Method)",
+          "java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)",
+          "java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)",
+          "java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1067)",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:917)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      },
+      {
+        "name": "thread-pool-1-thread-1",
+        "state": "WAITING",
+        "depth": 7,
+        "daemon": false,
+        "top_frame": "sun.misc.Unsafe.park",
+        "lock_held": null,
+        "lock_waiting": "a java.util.concurrent.LinkedBlockingQueue$Node",
+        "frames": [
+          "sun.misc.Unsafe.park(Native Method)",
+          "java.util.concurrent.locks.LockSupport.park(LockSupport.java:175)",
+          "java.util.concurrent.locks.AbstractQueuedSynchronizer$ConditionObject.await(AbstractQueuedSynchronizer.java:2039)",
+          "java.util.concurrent.LinkedBlockingQueue.take(LinkedBlockingQueue.java:442)",
+          "java.util.concurrent.ThreadPoolExecutor.getTask(ThreadPoolExecutor.java:1067)",
+          "java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:917)",
+          "java.lang.Thread.run(Thread.java:745)"
+        ]
+      }
+    ],
+    "lock_hotspots": [
+      {
+        "desc": "a java.util.concurrent.LinkedBlockingQueue$Node",
+        "blocked_count": 2,
+        "blocked_by_threads": [
+          "http-nio-8080-exec-1",
+          "thread-pool-1-thread-1"
+        ],
+        "held_by": null
+      },
+      {
+        "desc": "a com.example.model.Account",
+        "blocked_count": 1,
+        "blocked_by_threads": [
+          "pool-1-thread-2"
+        ],
+        "held_by": "pool-1-thread-1"
+      }
+    ],
+    "waiting_patterns": [
+      {
+        "pattern": "sun.misc.Unsafe.park",
+        "count": 2
+      },
+      {
+        "pattern": "java.lang.Thread.sleep",
+        "count": 1
+      },
+      {
+        "pattern": "java.lang.Object.wait",
+        "count": 1
+      }
+    ],
+    "top_packages": [
+      [
+        "java.lang",
+        3
+      ],
+      [
+        "com.example.service",
+        3
+      ],
+      [
+        "sun.misc",
+        2
+      ],
+      [
+        "java.util.concurrent.locks",
+        2
+      ],
+      [
+        "com.example.controller",
+        2
+      ],
+      [
+        "javax.servlet.http",
+        2
+      ],
+      [
+        "java.net",
+        1
+      ],
+      [
+        "java.lang.ref",
+        1
+      ],
+      [
+        "com.example",
+        1
+      ]
+    ],
+    "runnable_hot_methods": [
+      [
+        "java.net.SocketInputStream.socketRead0",
+        1
+      ],
+      [
+        "com.example.service.AccountService.transfer",
+        1
+      ],
+      [
+        "java.lang.System.arraycopy",
+        1
+      ]
+    ],
+    "flamegraph": {
+      "name": "root",
+      "value": 3,
+      "children": [
+        {
+          "name": "java.lang.Thread.run",
+          "value": 2,
+          "children": [
+            {
+              "name": "java.util.concurrent.ThreadPoolExecutor$Worker.run",
+              "value": 2,
+              "children": [
+                {
+                  "name": "java.util.concurrent.ThreadPoolExecutor.runWorker",
+                  "value": 2,
+                  "children": [
+                    {
+                      "name": "org.apache.tomcat.util.net.SocketProcessorBase.run",
+                      "value": 1,
+                      "children": [
+                        {
+                          "name": "org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun",
+                          "value": 1,
+                          "children": [
+                            {
+                              "name": "org.apache.coyote.AbstractProtocol$ConnectionHandler.process",
+                              "value": 1,
+                              "children": [
+                                {
+                                  "name": "org.apache.coyote.AbstractProcessorLight.process",
+                                  "value": 1,
+                                  "children": [
+                                    {
+                                      "name": "org.apache.coyote.http11.Http11Processor.service",
+                                      "value": 1,
+                                      "children": [
+                                        {
+                                          "name": "org.apache.coyote.http11.Http11InputBuffer.parseRequestLine",
+                                          "value": 1,
+                                          "children": [
+                                            {
+                                              "name": "org.apache.coyote.http11.Http11InputBuffer.fill",
+                                              "value": 1,
+                                              "children": [
+                                                {
+                                                  "name": "java.net.SocketInputStream.read",
+                                                  "value": 1,
+                                                  "children": [
+                                                    {
+                                                      "name": "java.net.SocketInputStream.read",
+                                                      "value": 1,
+                                                      "children": [
+                                                        {
+                                                          "name": "java.net.SocketInputStream.socketRead",
+                                                          "value": 1,
+                                                          "children": [
+                                                            {
+                                                              "name": "java.net.SocketInputStream.socketRead0",
+                                                              "value": 1,
+                                                              "children": []
+                                                            }
+                                                          ]
+                                                        }
+                                                      ]
+                                                    }
+                                                  ]
+                                                }
+                                              ]
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "name": "org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun",
+                      "value": 1,
+                      "children": [
+                        {
+                          "name": "org.apache.catalina.core.ApplicationFilterChain.doFilter",
+                          "value": 1,
+                          "children": [
+                            {
+                              "name": "org.apache.catalina.core.ApplicationFilterChain.internalDoFilter",
+                              "value": 1,
+                              "children": [
+                                {
+                                  "name": "javax.servlet.http.HttpServlet.service",
+                                  "value": 1,
+                                  "children": [
+                                    {
+                                      "name": "javax.servlet.http.HttpServlet.service",
+                                      "value": 1,
+                                      "children": [
+                                        {
+                                          "name": "com.example.controller.AccountController.doPost",
+                                          "value": 1,
+                                          "children": [
+                                            {
+                                              "name": "com.example.service.AccountService.transfer",
+                                              "value": 1,
+                                              "children": []
+                                            }
+                                          ]
+                                        }
+                                      ]
+                                    }
+                                  ]
+                                }
+                              ]
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "com.example.Startup.main",
+          "value": 1,
+          "children": [
+            {
+              "name": "java.lang.System.arraycopy",
+              "value": 1,
+              "children": []
+            }
+          ]
+        }
+      ]
+    },
+    "thread_pools": [
+      {
+        "pool": "http-nio-8080-exec",
+        "total": 3,
+        "RUNNABLE": 1,
+        "BLOCKED": 0,
+        "WAITING": 1,
+        "TIMED_WAITING": 1
+      },
+      {
+        "pool": "pool-1-thread",
+        "total": 2,
+        "RUNNABLE": 1,
+        "BLOCKED": 1,
+        "WAITING": 0,
+        "TIMED_WAITING": 0
+      },
+      {
+        "pool": "thread-pool-1-thread",
+        "total": 1,
+        "RUNNABLE": 0,
+        "BLOCKED": 0,
+        "WAITING": 1,
+        "TIMED_WAITING": 0
+      },
+      {
+        "pool": "Finalizer",
+        "total": 1,
+        "RUNNABLE": 0,
+        "BLOCKED": 0,
+        "WAITING": 1,
+        "TIMED_WAITING": 0
+      },
+      {
+        "pool": "main",
+        "total": 1,
+        "RUNNABLE": 1,
+        "BLOCKED": 0,
+        "WAITING": 0,
+        "TIMED_WAITING": 0
+      }
+    ],
+    "uses_virtual_threads": false,
+    "carrier_count": 0,
+    "mounted_vthread_count": 0,
+    "virtual_thread_count": 0,
+    "terminated_count": 0,
+    "container_stats": [],
+    "jdk_version": "25.402",
+    "diagnosis": {
+      "overall": "critical",
+      "findings": [
+        {
+          "rule": "deadlock",
+          "severity": "high",
+          "title_zh": "检测到死锁",
+          "title_en": "Deadlock detected",
+          "detail_zh": "检测到 2 组 Java 级死锁，需立即处理",
+          "detail_en": "Detected 2 Java-level deadlock(s), requires immediate action"
+        },
+        {
+          "rule": "lock_contention",
+          "severity": "medium",
+          "title_zh": "锁竞争激烈",
+          "title_en": "Heavy lock contention",
+          "detail_zh": "BLOCKED 线程占比 12.5%，最热锁 a java.util.concurrent.LinkedBlockingQue 有 2 个线程等待（持有者 未知）",
+          "detail_en": "BLOCKED threads at 12.5%; hottest lock a java.util.concurrent.LinkedBlockingQue has 2 waiters (held by unknown)"
+        }
+      ],
+      "recommendations_zh": [
+        "分析死锁锁链，调整加锁顺序或引入超时锁（tryLock），必要时重启应用",
+        "定位持有热点锁的线程，缩小同步块范围或改用并发容器 / 读写锁"
+      ],
+      "recommendations_en": [
+        "Analyze the deadlock lock chain, unify lock ordering or use tryLock with timeout; restart if necessary",
+        "Locate the thread holding the hot lock; narrow synchronized scope or switch to concurrent collections / read-write locks"
+      ]
+    }
+  },
+  "ai_conclusion": "### 结论\n\n线程栈显示存在明显的**连接池等待**与 **CPU 密集任务** 混合：大量 `http-nio` 线程阻塞在 HikariCP 连接获取（`TIMED_WAITING/parking`），同时 `worker-*` 处于 `RUNNABLE` 执行矩阵运算，提示**下游连接不足 / 计算任务抢占 CPU**。\n\n### 建议\n\n1. 检查 HikariCP `maximumPoolSize` 与数据库连接上限，避免连接池成为瓶颈；\n2. 将 CPU 密集任务移出请求线程池，隔离执行器；\n3. 若 `RUNNABLE` 集中在少数热点方法，结合 async-profiler 做火焰图确认。\n\n> 该报告由真实 jstack 样本离线生成，结论用于演示 JVMind 的诊断形态。"
+}

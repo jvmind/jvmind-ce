@@ -66,11 +66,23 @@ def mount_frontend(app: FastAPI) -> None:
         if image_dir.exists():
             app.mount("/image", StaticFiles(directory=image_dir), name="image")
 
+    # Demo reports: static JSON rendered by /report.html?demo=gc|jstack|heapdump.
+    # In a production build they live at <dist>/demo/; in source mode at
+    # <frontend>/public/demo/.
+    for demo_dir in (_fe / "demo", _fe / "public" / "demo"):
+        if demo_dir.exists():
+            app.mount("/demo", StaticFiles(directory=demo_dir), name="demo")
+            break
+
     @app.get("/")
     @app.get("/app")
     @app.get("/app/")
     def home_page():
         return FileResponse(_fe / "index.html")
+
+    @app.get("/report.html")
+    def report_html_page():
+        return FileResponse(_resolve_page("report.html"))
 
     @app.get("/report/{sid}/{rid}")
     def report_page(sid: str, rid: str):

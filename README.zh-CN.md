@@ -20,6 +20,8 @@ JVMind CE 是基于 OpenAI 兼容大模型的 JVM 性能诊断助手，以本地
 
 ![JVMind CE 界面截图](frontend/public/image/chat_window.png)
 
+> **在线看示例报告：** 启动 JVMind 后打开 [`/report.html?demo=gc`](http://127.0.0.1:8000/report.html?demo=gc)（或 `?demo=jstack`）——用真实 CMS 晋升失败日志 / jstack 样本渲染的只读报告，无需 LLM Key。
+
 ---
 
 ## 快速开始

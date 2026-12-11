@@ -18,6 +18,8 @@ The community edition ships **without** billing, team management, or rate limits
 
 ![JVMind CE Screenshot](frontend/public/image/chat_window.png)
 
+> **Try a sample report:** after starting JVMind, open [`/report.html?demo=gc`](http://127.0.0.1:8000/report.html?demo=gc) (or `?demo=jstack`) — a read-only report rendered from a real CMS promotion-failure log / jstack sample, no LLM key required.
+
 ---
 
 ## Quick Start

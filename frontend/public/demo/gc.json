@@ -1,0 +1,346 @@
+{
+  "id": "demo-gc-cms",
+  "filename": "rule-cms-promotion-failed-jdk8-real.log",
+  "size": 408,
+  "created_at": "2026-10-31 12:00:00",
+  "stats": {
+    "collector": "CMS",
+    "heap_max_mb": 11980.81,
+    "duration_sec": 0.0,
+    "events_total": 1,
+    "total_pause_ms": 19418.383,
+    "throughput": null,
+    "avg_alloc_rate_mb_s": null,
+    "avg_heap_usage_pct": 92.5,
+    "max_heap_usage_pct": 92.5,
+    "events_per_minute": 0,
+    "frequency_series": [],
+    "by_category": {
+      "Full": {
+        "count": 1,
+        "total_pause_ms": 19418.383,
+        "avg_pause_ms": 19418.383,
+        "max_pause_ms": 19418.383,
+        "p95_pause_ms": 19418.383,
+        "p99_pause_ms": 19418.383,
+        "avg_freed_mb": 6988.53,
+        "total_freed_mb": 6988.53
+      }
+    },
+    "by_cause": {
+      "A1location Failure": {
+        "count": 1,
+        "total_pause_ms": 19418.383,
+        "avg_pause_ms": 19418.383,
+        "max_pause_ms": 19418.383,
+        "p95_pause_ms": 19418.383,
+        "p99_pause_ms": 19418.383,
+        "avg_freed_mb": 6988.53,
+        "total_freed_mb": 6988.53
+      }
+    },
+    "by_cause_full": {
+      "A1location Failure": {
+        "count": 1,
+        "total_pause_ms": 19418.383,
+        "avg_pause_ms": 19418.383,
+        "max_pause_ms": 19418.383,
+        "p95_pause_ms": 19418.383,
+        "p99_pause_ms": 19418.383,
+        "avg_freed_mb": 6988.53,
+        "total_freed_mb": 6988.53
+      }
+    },
+    "series": [
+      {
+        "id": 0,
+        "t": 8127.33,
+        "cat": "Full",
+        "before": 11083.37,
+        "after": 4094.84,
+        "total": 11980.81,
+        "dur": 19418.383,
+        "pct": 92.5
+      }
+    ],
+    "series_total_stw": 1,
+    "series_sampled_count": 1,
+    "slowest": [
+      {
+        "id": 0,
+        "t": 8127.33,
+        "abs_ms": 1781782525326.0,
+        "cat": "Full",
+        "cause": "A1location Failure",
+        "dur": 19418.383,
+        "before": 11083.37,
+        "after": 4094.84,
+        "raw_type": "2026-06-18T19:35:25.326+0800: 8127.330: [GC (A1location Failure) 2026-06-18T19:35:25.326+0800:8127.334: [ParNew (promotion failed): 2755221K->2744524K (2831168K), 0.9140144 secs]2026-06-18T19:35:26.241+0800: 8128.248: [CMS: 8613055K->4193117K(9437184K), 18.5008788 secs] 11349373K->4193117K(12268352K), [Metaspace: 218204K->218204K (1263616K)], 19.4183835 secs] [Times: user=18.66 sys=1.43, real=19.42 secs]"
+      }
+    ],
+    "parsed_lines": 1,
+    "total_lines": 1,
+    "jdk_version": "8",
+    "start_epoch_ms": 1781782525326.0,
+    "jvm_args": null,
+    "diagnosis": {
+      "leak_risk": "none",
+      "oom_risk": "none",
+      "collector": "CMS",
+      "root_cause": {
+        "category": "performance",
+        "label_zh": "性能问题",
+        "label_en": "Performance issue",
+        "summary_zh": "GC 暂停时间/频率过高, 应用可用时间被吞噬",
+        "summary_en": "GC pause time / frequency too high, eating into application availability"
+      },
+      "evidence": [
+        {
+          "rule": "single_pause_long",
+          "severity": "high",
+          "title_zh": "Full GC 出现 1 次长暂停",
+          "title_en": "1 long Full pauses detected",
+          "detail_zh": "GC#0 Full 停顿 19418ms，超过 Full 阈值 (1000ms 中 / 3000ms 高)",
+          "detail_en": "GC#0 Full paused 19418ms, exceeds Full threshold (1000ms medium / 3000ms high)"
+        },
+        {
+          "rule": "cms_promotion_failed",
+          "severity": "high",
+          "title_zh": "CMS Promotion Failed",
+          "title_en": "CMS promotion failed",
+          "detail_zh": "Full GC 触发原因: A1location Failure, 年轻代对象无法晋升到老年代",
+          "detail_en": "Full GC triggered by CMS promotion failure — Young Gen objects cannot fit into Old Gen"
+        }
+      ],
+      "symptoms": [
+        {
+          "rule": "cms_full_gc",
+          "severity": "medium",
+          "title_zh": "CMS 发生 Full GC（含 promotion failure）",
+          "title_en": "CMS experienced Full GC (incl. promotion failure)",
+          "detail_zh": "CMS 出现 1 次 Full GC，检测到 promotion failure，通常为老年代满或晋升失败",
+          "detail_en": "CMS had 1 Full GC(s), detected promotion failure; usually indicates old generation full or promotion failure"
+        }
+      ],
+      "recommendations": [],
+      "rule_definitions": {
+        "throughput_low": {
+          "category": "performance",
+          "applies_to": "all",
+          "thresholds": {
+            "medium": 0.95,
+            "high": 0.9,
+            "unit": "ratio"
+          }
+        },
+        "stw_time_ratio_high": {
+          "category": "performance",
+          "applies_to": "all",
+          "thresholds": {
+            "medium": 0.05,
+            "high": 0.1,
+            "unit": "ratio"
+          }
+        },
+        "gc_frequency_high": {
+          "category": "performance",
+          "applies_to": "all",
+          "thresholds": {
+            "young_per_min": {
+              "medium": 30,
+              "high": 60
+            },
+            "full_per_min": {
+              "medium": null,
+              "high": 0.2
+            }
+          }
+        },
+        "reclaim_low": {
+          "category": "oom",
+          "applies_to": "all",
+          "thresholds": {
+            "avg_reclaim_ratio": 0.05,
+            "min_events": 3
+          }
+        },
+        "alloc_failure_full": {
+          "category": "oom",
+          "applies_to": "all",
+          "thresholds": {
+            "post_gc_pct": 0.85
+          }
+        },
+        "metaspace_pressure": {
+          "category": "performance",
+          "applies_to": "all",
+          "thresholds": {
+            "min_count": 3
+          }
+        },
+        "explicit_gc_called": {
+          "category": "performance",
+          "applies_to": "all",
+          "thresholds": {
+            "min_count": 1,
+            "high_count": 3
+          }
+        },
+        "single_pause_long": {
+          "category": "performance",
+          "applies_to": "all",
+          "thresholds": {
+            "Young": {
+              "medium": 200,
+              "high": 500,
+              "unit": "ms"
+            },
+            "Mixed": {
+              "medium": 300,
+              "high": 500,
+              "unit": "ms"
+            },
+            "Remark": {
+              "medium": 100,
+              "high": 200,
+              "unit": "ms"
+            },
+            "Cleanup": {
+              "medium": 100,
+              "high": 200,
+              "unit": "ms"
+            },
+            "InitialMark": {
+              "medium": 200,
+              "high": 500,
+              "unit": "ms"
+            },
+            "Full": {
+              "medium": 1000,
+              "high": 3000,
+              "unit": "ms"
+            },
+            "ZGC": {
+              "medium": 1,
+              "high": 5,
+              "unit": "ms"
+            },
+            "Shenandoah": {
+              "medium": 100,
+              "high": 200,
+              "unit": "ms"
+            }
+          }
+        },
+        "g1_full_gc": {
+          "category": "performance",
+          "applies_to": "G1",
+          "thresholds": {
+            "n_count_high": 3
+          },
+          "extra_signals": [
+            "evacuation_failure",
+            "to_space_exhausted"
+          ]
+        },
+        "g1_mixed_ineffective": {
+          "category": "leak",
+          "applies_to": "G1",
+          "thresholds": {
+            "min_events": 3,
+            "slope_mb_per_event": 0.5
+          }
+        },
+        "g1_compaction_pause": {
+          "category": "performance",
+          "applies_to": "G1",
+          "thresholds": {
+            "min_count": 1,
+            "high_count": 3
+          }
+        },
+        "evacuation_failure": {
+          "category": "performance",
+          "applies_to": "all",
+          "thresholds": {
+            "min_count": 3,
+            "high_count": 10
+          }
+        },
+        "g1_humongous_allocation": {
+          "category": "performance",
+          "applies_to": "G1",
+          "thresholds": {
+            "min_count": 10,
+            "high_count": 30
+          }
+        },
+        "cms_concurrent_mode_failure": {
+          "category": "performance",
+          "applies_to": "CMS",
+          "thresholds": {
+            "min_count": 1
+          }
+        },
+        "cms_full_gc": {
+          "category": "performance",
+          "applies_to": "CMS",
+          "thresholds": {
+            "n_count_high": 3
+          },
+          "extra_signals": [
+            "promotion_failed",
+            "concurrent_mode_failure"
+          ]
+        },
+        "cms_promotion_failed": {
+          "category": "performance",
+          "applies_to": "CMS",
+          "thresholds": {
+            "min_count": 1
+          }
+        },
+        "cms_remark_too_long": {
+          "category": "performance",
+          "applies_to": "CMS",
+          "thresholds": {
+            "p95_ms_medium": 500,
+            "p95_ms_high": 1000
+          }
+        },
+        "cms_fragmentation": {
+          "category": "leak",
+          "applies_to": "CMS",
+          "thresholds": {
+            "post_gc_pct_threshold": 0.7,
+            "min_events": 3
+          }
+        },
+        "zgc_allocation_stall": {
+          "category": "performance",
+          "applies_to": "Z",
+          "thresholds": {
+            "min_count": 1
+          }
+        },
+        "zgc_pause_exceeds_target": {
+          "category": "performance",
+          "applies_to": "Z",
+          "thresholds": {
+            "p99_ms_medium": 1,
+            "p99_ms_high": 5
+          }
+        },
+        "zgc_concurrent_cycle_failure": {
+          "category": "performance",
+          "applies_to": "Z",
+          "thresholds": {
+            "min_count": 1
+          }
+        }
+      },
+      "oom_candidates": []
+    }
+  },
+  "ai_conclusion": "### 结论\n\n这份 **JDK 8 + CMS** 日志只有一次 Full GC，但正是这次 Full GC 停顿了 **19.4 秒**，并伴随 `promotion failed`——年轻代对象无法晋升到老年代，触发 STW 回退，属于典型的 **CMS 晋升失败 / 堆内存不足**。\n\n### 证据\n\n- **Full GC 单次停顿 19418 ms**（远超 1000ms 阈值），吞吐被单次长停顿吞噬；\n- **A1location Failure**：GC 原因显示晋升失败，存活对象在 Old 区放不下；\n- 堆上限约 **11.7 GB**，但晋升失败说明老年代碎片化或晋升速率超过了回收能力。\n\n### 建议\n\n1. **扩大老年代 / 调整晋升阈值**：`-XX:CMSInitiatingOccupancyFraction` 提前触发 CMS 回收（如 70），避免老年代被\"塞满\"才回退 Full GC；结合 `-XX:+UseCMSInitiatingOccupancyOnly`。\n2. **排查内存增长**：晋升失败常见于泄漏或突发流量，先确认老年代存活集是否单调上升。\n3. **短期止血**：适当增大 `-Xmx`，或临时改用 G1 降低单次 Full GC 的停顿。\n\n> 该报告由真实 CMS 日志离线生成，结论用于演示 JVMind 的诊断形态。"
+}
