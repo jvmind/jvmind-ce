@@ -67,6 +67,7 @@ from app.routes.health import router as health_router
 from app.routes.heapdump_reports import router as heapdump_reports_router
 from app.routes.heapdump_upload import router as heapdump_upload_router
 from app.routes.heapdump_proxy import router as heapdump_proxy_router, close_mat_client
+from app.routes.integrations import router as integrations_router
 from app.routes.jstack_reports import router as jstack_reports_router
 from app.routes.sessions import router as sessions_router
 from app.routes.skills import router as skills_router
@@ -160,6 +161,7 @@ app.include_router(jstack_reports_router)
 app.include_router(heapdump_reports_router)
 app.include_router(heapdump_upload_router)
 app.include_router(heapdump_proxy_router)
+app.include_router(integrations_router)
 app.include_router(skills_router)
 app.include_router(feedback_router)
 app.include_router(plans_router)
