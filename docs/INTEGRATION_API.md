@@ -120,9 +120,11 @@ SkyWalking 告警默认不带 dump 地址，约定在告警 `tags` 里带预签�
 `session_id`。bridge 取 URL → 调接口 → heapdump 自动轮询到终态 → 可选回投
 `callback`。
 
-## Grafana 接入
+## Grafana / SigNoz 接入
 
-Grafana 接入走同一个 `/webhook`。两种方式：
+Grafana 和 SigNoz 的告警 Webhook 都是 **Alertmanager 格式**（`alerts[].labels`
+`annotations` + `commonLabels` / `commonAnnotations`），bridge 用同一套解析。
+两种方式：
 
 **A. 直连（适合 gc / jstack）**：用 Webhook contact point 的「自定义 payload
 模板」直接输出 `{"type":"gc","url":"https://..."}`，指向

@@ -209,3 +209,50 @@ def test_handle_payload_falls_back_to_resolver(monkeypatch):
     assert result == {"ok": True}
     assert captured["artifact"]["type"] == "jstack"
     assert captured["artifact"]["url"] == "https://x/t.jstack"
+
+
+def test_extract_signoz_alertmanager_payload():
+    # SigNoz webhooks are Alertmanager-shaped.
+    payload = {
+        "receiver": "jvmind-webhook",
+        "status": "firing",
+        "alerts": [
+            {
+                "status": "firing",
+                "labels": {
+                    "alertname": "JVM heap high",
+                    "service_name": "order-svc",
+                    "jvmind_artifact_url": "https://oss/app.hprof?Expires=2",
+                    "jvmind_type": "heapdump",
+                    "jvmind_callback": "https://signoz/ingest",
+                },
+                "annotations": {"summary": "heap usage high"},
+                "startsAt": "2026-01-01T00:00:00Z",
+                "endsAt": "0001-01-01T00:00:00Z",
+                "generatorURL": "https://signoz/alerts/1",
+                "fingerprint": "abc123",
+            }
+        ],
+        "groupLabels": {},
+        "commonLabels": {"severity": "critical"},
+        "commonAnnotations": {},
+        "externalURL": "https://signoz",
+        "version": "4",
+        "groupKey": "{}:{}",
+        "truncatedAlerts": 0,
+    }
+    artifact = bridge.extract_artifact(payload)
+    assert artifact["type"] == "heapdump"
+    assert artifact["url"] == "https://oss/app.hprof?Expires=2"
+    assert artifact["callback"] == "https://signoz/ingest"
+
+
+def test_extract_signoz_common_labels_infers_type():
+    payload = {
+        "status": "firing",
+        "alerts": [{"status": "firing", "labels": {"alertname": "GC"}}],
+        "commonLabels": {"heapdump_url": "https://oss/app.hprof"},
+    }
+    artifact = bridge.extract_artifact(payload)
+    assert artifact["type"] == "heapdump"
+    assert artifact["url"] == "https://oss/app.hprof"

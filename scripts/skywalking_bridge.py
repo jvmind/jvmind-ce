@@ -149,8 +149,13 @@ def _artifact_from_mapping(mapping: dict, tag_map: dict) -> dict | None:
     }
 
 
-def _grafana_dicts(payload: dict):
-    """Yield merged label/annotation dicts from a Grafana unified-alert payload."""
+def _alertmanager_dicts(payload: dict):
+    """Yield merged label/annotation dicts from an Alertmanager-style payload.
+
+    Covers Grafana unified-alert and SigNoz webhook payloads (SigNoz uses
+    Alertmanager), i.e. ``alerts[].labels/annotations`` plus
+    ``commonLabels``/``commonAnnotations``.
+    """
     alerts = payload.get("alerts")
     if isinstance(alerts, list):
         for alert in alerts:
@@ -175,9 +180,9 @@ def extract_artifact(payload: dict, tag_map: dict | None = None) -> dict | None:
 
     Supports:
       * generic ``{"type","url"}``;
-      * Grafana unified-alert payloads (``alerts[].labels/annotations``,
-        ``commonLabels``/``commonAnnotations``) using ``jvmind_artifact_url`` /
-        ``jvmind_type`` or the ``*_url`` keys in ``DEFAULT_TAG_MAP``;
+      * Alertmanager-style payloads (Grafana unified-alert, SigNoz webhook) via
+        ``alerts[].labels/annotations`` / ``commonLabels``/``commonAnnotations``
+        using ``jvmind_artifact_url`` / ``jvmind_type`` or the ``*_url`` keys;
       * SkyWalking alarm payloads (``events``/``messages`` with ``tags``).
     """
     if payload.get("type") and payload.get("url"):
@@ -191,7 +196,7 @@ def extract_artifact(payload: dict, tag_map: dict | None = None) -> dict | None:
 
     mapping = {**DEFAULT_TAG_MAP, **(tag_map or {})}
 
-    for candidate in _grafana_dicts(payload):
+    for candidate in _alertmanager_dicts(payload):
         artifact = _artifact_from_mapping(candidate, mapping)
         if artifact:
             return artifact
