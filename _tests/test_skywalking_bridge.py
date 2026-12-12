@@ -4,6 +4,7 @@ from __future__ import annotations
 import functools
 import http.server
 import importlib.util
+import json
 import threading
 from pathlib import Path
 
@@ -114,3 +115,97 @@ def test_deliver_tolerates_non_json_response(capsys):
         httpd.server_close()
     assert received["body"] == b'{"ok": true}'
     assert "callback delivery failed" not in capsys.readouterr().err
+
+
+def test_extract_grafana_labels_with_explicit_type():
+    payload = {
+        "receiver": "jvmind",
+        "status": "firing",
+        "alerts": [
+            {
+                "status": "firing",
+                "labels": {
+                    "alertname": "JVM OOM",
+                    "service": "order-svc",
+                    "jvmind_artifact_url": "https://oss/app.hprof?Expires=1",
+                    "jvmind_type": "heapdump",
+                    "jvmind_callback": "https://apm/ingest",
+                },
+                "annotations": {"summary": "OOM"},
+            }
+        ],
+        "commonLabels": {"team": "blue"},
+    }
+    artifact = bridge.extract_artifact(payload)
+    assert artifact["type"] == "heapdump"
+    assert artifact["url"] == "https://oss/app.hprof?Expires=1"
+    assert artifact["callback"] == "https://apm/ingest"
+
+
+def test_extract_grafana_common_labels_infers_type():
+    payload = {
+        "alerts": [{"labels": {"alertname": "GC"}}],
+        "commonLabels": {"gc_log_url": "https://oss/app.log"},
+    }
+    artifact = bridge.extract_artifact(payload)
+    assert artifact["type"] == "gc"
+    assert artifact["url"] == "https://oss/app.log"
+
+
+def test_extract_grafana_without_url_returns_none():
+    payload = {"alerts": [{"labels": {"alertname": "CPU"}, "annotations": {"summary": "high"}}]}
+    assert bridge.extract_artifact(payload) is None
+
+
+def _resolver_server(response: dict):
+    class _Handler(http.server.BaseHTTPRequestHandler):
+        def do_POST(self):
+            n = int(self.headers.get("Content-Length") or 0)
+            self.rfile.read(n)
+            body = json.dumps(response).encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args):
+            pass
+
+    httpd = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Handler)
+    threading.Thread(target=httpd.serve_forever, daemon=True).start()
+    return httpd, f"http://127.0.0.1:{httpd.server_address[1]}/resolve"
+
+
+def test_resolve_artifact_via_local_resolver():
+    httpd, url = _resolver_server({"type": "gc", "url": "https://x/app.log"})
+    try:
+        artifact = bridge.resolve_artifact({"alerts": [{"labels": {}}]}, url)
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert artifact["type"] == "gc"
+    assert artifact["url"] == "https://x/app.log"
+
+
+def test_handle_payload_falls_back_to_resolver(monkeypatch):
+    httpd, url = _resolver_server({"type": "jstack", "url": "https://x/t.jstack"})
+    captured = {}
+
+    def _fake_analyze(base, artifact, *args, **kwargs):
+        captured["artifact"] = artifact
+        return {"ok": True}
+
+    monkeypatch.setattr(bridge, "analyze_via_http", _fake_analyze)
+    try:
+        result = bridge.handle_payload(
+            {"alerts": [{"labels": {"alertname": "JVM"}}]},
+            "http://jvmind",
+            resolver_url=url,
+        )
+    finally:
+        httpd.shutdown()
+        httpd.server_close()
+    assert result == {"ok": True}
+    assert captured["artifact"]["type"] == "jstack"
+    assert captured["artifact"]["url"] == "https://x/t.jstack"

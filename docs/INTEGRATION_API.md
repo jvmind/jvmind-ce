@@ -120,6 +120,48 @@ SkyWalking 告警默认不带 dump 地址，约定在告警 `tags` 里带预签�
 `session_id`。bridge 取 URL → 调接口 → heapdump 自动轮询到终态 → 可选回投
 `callback`。
 
+## Grafana 接入
+
+Grafana 接入走同一个 `/webhook`。两种方式：
+
+**A. 直连（适合 gc / jstack）**：用 Webhook contact point 的「自定义 payload
+模板」直接输出 `{"type":"gc","url":"https://..."}`，指向
+`/api/integrations/analyze`。heapdump 为异步，Grafana 不会轮询，建议用 B。
+
+**B. 经 bridge（推荐，覆盖 heapdump）**：Webhook 指向
+`http://<bridge>:8099/webhook`。Grafana unified-alert 的默认 payload 里，
+bridge 会从 `alerts[].labels` / `alerts[].annotations`（回退
+`commonLabels` / `commonAnnotations`）提取：
+
+| 键 | 含义 |
+|---|---|
+| `jvmind_artifact_url` | 预签名 URL（配合 `jvmind_type`） |
+| `jvmind_type` | `gc` / `jstack` / `heapdump`，缺省按 URL 后缀推断 |
+| `jvmind_callback` | 结果回投地址（可选） |
+| `jvmind_lang` / `jvmind_session_id` | 可选 |
+
+也可以直接使用 `heapdump_url` / `gc_log_url` / `jstack_url` 作为标签键（类型自动推断）。
+
+Contact point provisioning 片段：
+
+```yaml
+type: webhook
+settings:
+  url: http://jvmind-bridge:8099/webhook
+  httpMethod: POST
+  maxAlerts: '10'
+```
+
+Grafana 告警默认不带 dump 地址，生产环境建议配 **resolver**：设环境变量
+`ARTIFACT_RESOLVER_URL`，bridge 在告警里找不到 URL 时会把整个 payload POST 给该
+服务，后者按 `service`/`instance`/时间查出 dump 并返回 `{type,url,callback?}`：
+
+```bash
+ARTIFACT_RESOLVER_URL=http://127.0.0.1:9000/resolve \
+JVMIND_BASE_URL=http://127.0.0.1:8000 \
+    python scripts/skywalking_bridge.py serve --port 8099
+```
+
 ## heapdump 细节
 
 `type=heapdump` 会把预签名 URL **流式下载**到 `HEAPDUMP_STORAGE_ROOT/<report_id>/`
