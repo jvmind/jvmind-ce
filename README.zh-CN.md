@@ -1,12 +1,21 @@
 # JVMind 社区版
 
+<p align="center">
+  <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
+  <a href="https://pypi.org/project/jvmind-ce/"><img alt="PyPI" src="https://img.shields.io/pypi/v/jvmind-ce.svg"></a>
+  <a href="https://pypi.org/project/jvmind-ce/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/jvmind-ce.svg"></a>
+  <a href="https://gitee.com/jvmind-ce/jvmind-ce"><img alt="Gitee" src="https://img.shields.io/badge/Gitee-jvmind--ce-c71d23"></a>
+</p>
+
 > 一个由 AI 驱动的 JVM 诊断智能体。**单用户 · 本地优先 · 开源。**
 >
 > An AI-powered JVM diagnostics agent. **Single-user · local-first · open source.**
 >
-> [English Documentation](./README.md) · [报告 Bug](https://github.com/jvmind/jvmind-ce/issues/new?template=bug.md) · [功能建议](https://github.com/jvmind/jvmind-ce/issues/new?template=feature.md)
+> [English Documentation](./README.md) · [Gitee 镜像](https://gitee.com/jvmind-ce/jvmind-ce) · [报告 Bug](https://github.com/jvmind/jvmind-ce/issues/new?template=bug.md) · [功能建议](https://github.com/jvmind/jvmind-ce/issues/new?template=feature.md)
 
 JVMind CE 是基于 OpenAI 兼容大模型的 JVM 性能诊断助手，以本地 Web 服务形式运行，支持上传日志/转储，并通过 SSE 流式返回诊断结论。
+
+> **信创 / 私有化友好** — 支持 Ollama 完全离线推理：GC 日志、线程与堆转储、对话内容均不离开本机，适合金融、政务等对数据敏感的场景。
 
 - 🧠 **LangGraph Agent** — 通过 LangGraph 状态机编排工具（原生 OpenAI function-calling）
 - 🪵 **GC 日志分析** — 支持 JDK 8 / 11 / 17 / 21 / 25 各代收集器（G1、Parallel、ZGC、Shenandoah、Serial、CMS），纯正则解析，零外部运行时依赖

@@ -1,10 +1,19 @@
 # JVMind Community Edition
 
+<p align="center">
+  <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-blue.svg"></a>
+  <a href="https://pypi.org/project/jvmind-ce/"><img alt="PyPI" src="https://img.shields.io/pypi/v/jvmind-ce.svg"></a>
+  <a href="https://pypi.org/project/jvmind-ce/"><img alt="Python versions" src="https://img.shields.io/pypi/pyversions/jvmind-ce.svg"></a>
+  <a href="https://gitee.com/jvmind-ce/jvmind-ce"><img alt="Gitee" src="https://img.shields.io/badge/Gitee-jvmind--ce-c71d23"></a>
+</p>
+
 > An AI-powered JVM diagnostics agent. **Single-user · local-first · open source.**
 >
-> [中文文档 (Chinese)](./README.zh-CN.md) · [Report a bug](https://github.com/jvmind/jvmind-ce/issues/new?template=bug.md) · [Request a feature](https://github.com/jvmind/jvmind-ce/issues/new?template=feature.md)
+> [中文文档 (Chinese)](./README.zh-CN.md) · [Gitee 镜像](https://gitee.com/jvmind-ce/jvmind-ce) · [Report a bug](https://github.com/jvmind/jvmind-ce/issues/new?template=bug.md) · [Request a feature](https://github.com/jvmind/jvmind-ce/issues/new?template=feature.md)
 
 JVMind CE is a JVM performance diagnostics assistant built on OpenAI-compatible LLMs. It runs the agent as a local web service, accepts uploaded logs/dumps, and streams diagnostic conclusions back over SSE.
+
+> **信创 / 私有化友好** — Supports fully offline inference via Ollama: GC logs, thread and heap dumps, and conversation content never leave your machine. Well suited to finance, government, and other data-sensitive environments.
 
 - 🧠 **LangGraph agent** — Tool orchestration via LangGraph state machines (native OpenAI function-calling).
 - 🪵 **GC log analysis** — JDK 8 / 11 / 17 / 21 / 25 collectors (G1, Parallel, ZGC, Shenandoah, Serial, CMS). Pure regex parsers, no external runtime deps.
