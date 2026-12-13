@@ -77,6 +77,8 @@ from app.routes.settings import router as settings_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    from react_agent.db import init_db
+    init_db()
     yield
     from react_agent.db import engine as db_engine
     from app.core import state as app_state
@@ -174,15 +176,17 @@ def main():
     import uvicorn
     os.makedirs("./data", exist_ok=True)
     log_path = os.getenv("SERVER_LOG_FILE", "./data/server.log")
+    log_level_name = os.getenv("LOG_LEVEL", "INFO").upper()
+    log_level = getattr(logging, log_level_name, logging.INFO)
     _file_handler = logging.FileHandler(log_path, encoding="utf-8")
-    _file_handler.setLevel(logging.INFO)
+    _file_handler.setLevel(log_level)
     _file_handler.setFormatter(logging.Formatter(
         "%(asctime)s [%(levelname)s] %(name)s: %(message)s",
         datefmt="%Y-%m-%dT%H:%M:%S",
     ))
     _file_handler.propagate = False
     logging.getLogger().addHandler(_file_handler)
-    logging.getLogger().setLevel(logging.INFO)
+    logging.getLogger().setLevel(log_level)
     logging.getLogger("uvicorn.access").addHandler(logging.NullHandler())
 
     ssl_keyfile = os.getenv("SSL_KEYFILE", "localhost-key.pem")

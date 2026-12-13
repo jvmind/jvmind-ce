@@ -5,7 +5,6 @@ import threading
 from collections import OrderedDict
 from typing import Dict
 
-from react_agent.db import init_db
 from react_agent.memory_db import DatabaseMemory
 from react_agent.user_manager_db import DatabaseUserManager
 from react_agent.skill_manager_db import DatabaseSkillManager
@@ -80,7 +79,6 @@ _USE_DATABASE = True
 MemoryImpl = DatabaseMemory
 UserMgrImpl = DatabaseUserManager
 SkillMgrImpl = DatabaseSkillManager
-init_db()
 
 # 单用户：所有请求都按 LOCAL_USER_ID 运行（社区版无认证）
 DEFAULT_USER_ID = "user_local"

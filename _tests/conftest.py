@@ -47,6 +47,10 @@ import server as server_module  # noqa: E402
 from app.core import state  # noqa: E402
 from react_agent import db as ra_db  # noqa: E402
 
+# state no longer initializes the DB on import (server does it in lifespan);
+# create the schema up front so DB-using tests work without a live server.
+ra_db.init_db()
+
 
 @pytest.fixture
 def anyio_backend() -> str:

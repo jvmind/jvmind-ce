@@ -112,8 +112,8 @@ def _check_url(url: str) -> None:
         ):
             raise HTTPException(
                 400,
-                "url 指向内网地址，被拒绝（设 INTEGRATION_URL_ALLOW_PRIVATE=1 允许）"
-                " / url resolves to a private address, blocked "
+                "url 指向内网地址，被拒绝（设 INTEGRATION_URL_ALLOW_PRIVATE=1 允许） / "
+                "url resolves to a private address, blocked "
                 "(set INTEGRATION_URL_ALLOW_PRIVATE=1 to allow)",
             )
 

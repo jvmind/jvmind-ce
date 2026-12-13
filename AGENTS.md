@@ -131,6 +131,7 @@ Full procedure + troubleshooting: see [`docs/RELEASING.md`](./docs/RELEASING.md)
 | `ENABLE_PYTHON_EXEC` | `0` | Danger: server-side code execution by agent |
 | `HOST` / `PORT` | `127.0.0.1` / `8000` | Bind address |
 | `COOKIE_SECURE` | `0` | Set `1` on HTTPS |
+| `LOG_LEVEL` | `INFO` | Server log level (`DEBUG`/`INFO`/`WARNING`/`ERROR`/`CRITICAL`) |
 | `MAT_HOME` | `/opt/mat` | Eclipse MAT directory (heapdump analysis only) |
 
 ## Framework quirks
