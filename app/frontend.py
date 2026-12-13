@@ -67,10 +67,11 @@ def mount_frontend(app: FastAPI) -> None:
             app.mount("/image", StaticFiles(directory=image_dir), name="image")
 
     # Demo reports: static JSON rendered by /report.html?demo=gc|jstack|heapdump.
-    # In a production build they live at <dist>/demo/; in source mode at
-    # <frontend>/public/demo/.
+    # In a production build they live at <dist>/demo/; in a source checkout the
+    # JSON is under <frontend>/public/demo/ while <frontend>/demo/ holds only a
+    # landing page — so pick whichever directory actually contains the data.
     for demo_dir in (_fe / "demo", _fe / "public" / "demo"):
-        if demo_dir.exists():
+        if (demo_dir / "gc.json").exists() or (demo_dir / "jstack.json").exists():
             app.mount("/demo", StaticFiles(directory=demo_dir), name="demo")
             break
 
